@@ -1,0 +1,53 @@
+# Default values for mysql-library
+# This is a YAML-formatted file for the MySQL library chart
+
+mysql:
+  enabled: true
+  replicaCount: 1
+  
+  nameOverride: ""
+  fullnameOverride: ""
+  
+  image:
+    repository: mysql
+    tag: "8.0"
+    pullPolicy: IfNotPresent
+  
+  # Database configuration
+  database: "ctfd"
+  username: "ctfd"
+  password: "ctfd-password"
+  rootPassword: "ctfd-root-password"
+  
+  # Security context for OpenShift compatibility
+  podSecurityContext:
+    fsGroup: 1000860000
+    runAsGroup: 1000860000
+    runAsUser: 1000860000
+  
+  securityContext:
+    allowPrivilegeEscalation: false
+    runAsNonRoot: true
+    runAsUser: 1000860000
+    runAsGroup: 1000860000
+    capabilities:
+      drop:
+      - ALL
+    seccompProfile:
+      type: RuntimeDefault
+  
+  # Persistence configuration
+  persistence:
+    enabled: true
+    size: 20Gi
+    accessMode: ReadWriteOnce
+    storageClass: ""
+  
+  # Resource limits and requests
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi

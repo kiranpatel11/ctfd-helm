@@ -1,0 +1,7 @@
+{{- if .Values.internalRedis.enabled }}
+{{- include "redis-library.deployment" . }}
+---
+{{- include "redis-library.service" . }}
+---
+{{- include "redis-library.pvc" . }}
+{{- end }}

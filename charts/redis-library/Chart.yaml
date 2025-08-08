@@ -1,0 +1,11 @@
+apiVersion: v2
+name: redis-library
+description: A Helm library chart for Redis with OpenShift compatibility
+type: library
+version: 0.1.0
+home: https://ctfd.io/
+keywords:
+  - redis
+  - cache
+  - library
+  - openshift

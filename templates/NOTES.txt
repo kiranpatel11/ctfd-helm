@@ -1,0 +1,75 @@
+1. Get the application URL by running these commands:
+{{- if .Values.route.enabled }}
+  {{- if .Values.route.host }}
+  echo "CTFd is available at: https://{{ .Values.route.host }}"
+  {{- else }}
+  export ROUTE_HOST=$(oc get route {{ include "ctfd.fullname" . }} --namespace {{ .Release.Namespace }} -o jsonpath='{.spec.host}')
+  echo "CTFd is available at: https://$ROUTE_HOST"
+  {{- end }}
+  
+  You can also get the route URL with:
+  oc get route {{ include "ctfd.fullname" . }} --namespace {{ .Release.Namespace }}
+{{- else if .Values.ingress.enabled }}
+  {{- range $host := .Values.ingress.hosts }}
+  echo "CTFd is available at: http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}"
+  {{- end }}
+{{- else if contains "NodePort" .Values.ctfd.service.type }}
+  export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "ctfd.fullname" . }})
+  export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+  echo http://$NODE_IP:$NODE_PORT
+{{- else if contains "LoadBalancer" .Values.ctfd.service.type }}
+     NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+           You can watch the status of by running 'kubectl get --namespace {{ .Release.Namespace }} svc -w {{ include "ctfd.fullname" . }}'
+  export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "ctfd.fullname" . }} --template "{{"{{ range (index .status.loadBalancer.ingress 0) }}{{.}}{{ end }}"}}")
+  echo http://$SERVICE_IP:{{ .Values.ctfd.service.port }}
+{{- else if contains "ClusterIP" .Values.ctfd.service.type }}
+  export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "ctfd.name" . }},app.kubernetes.io/instance={{ .Release.Name }}" -o jsonpath="{.items[0].metadata.name}")
+  export CONTAINER_PORT=$(kubectl get pod --namespace {{ .Release.Namespace }} $POD_NAME -o jsonpath="{.spec.containers[0].ports[0].containerPort}")
+  echo "Visit http://127.0.0.1:8080 to use your application"
+  kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT
+{{- end }}
+
+2. CTFd Setup:
+   - Navigate to your CTFd instance URL
+   - Complete the initial setup wizard
+   - Create your admin account
+   - Configure your CTF settings
+
+3. Database Information:
+{{- if .Values.mysql.enabled }}
+   - Using Bitnami MySQL subchart
+   - Database: {{ .Values.mysql.auth.database }}
+   - Username: {{ .Values.mysql.auth.username }}
+{{- else if .Values.internalMySQL.enabled }}
+   - Using internal MySQL deployment
+   - Database: {{ .Values.internalMySQL.database }}
+   - Username: {{ .Values.internalMySQL.username }}
+{{- else }}
+   - Using external database
+   - Connection: {{ .Values.externalDatabase.connectionString }}
+{{- end }}
+
+4. Cache Information:
+{{- if .Values.redis.enabled }}
+   - Using Bitnami Redis subchart
+{{- else if .Values.internalRedis.enabled }}
+   - Using internal Redis deployment
+{{- else }}
+   - Using external Redis
+   - Connection: {{ .Values.externalRedis.connectionString }}
+{{- end }}
+
+5. Persistent Storage:
+{{- if .Values.ctfd.persistence.uploads.enabled }}
+   - Uploads storage: {{ .Values.ctfd.persistence.uploads.size }}
+{{- end }}
+{{- if .Values.ctfd.persistence.logs.enabled }}
+   - Logs storage: {{ .Values.ctfd.persistence.logs.size }}
+{{- end }}
+
+6. OpenShift Compatibility:
+   - All pods run with non-root security context
+   - Security context user ID: {{ .Values.security.runAsUser }}
+   - File system group ID: {{ .Values.security.fsGroup }}
+
+For more information about CTFd, visit: https://ctfd.io/

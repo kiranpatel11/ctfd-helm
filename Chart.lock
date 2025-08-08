@@ -1,0 +1,15 @@
+dependencies:
+- name: mysql-library
+  repository: file://./charts/mysql-library
+  version: 0.1.0
+- name: redis-library
+  repository: file://./charts/redis-library
+  version: 0.1.0
+- name: mysql
+  repository: https://charts.bitnami.com/bitnami
+  version: 9.23.0
+- name: redis
+  repository: https://charts.bitnami.com/bitnami
+  version: 17.17.1
+digest: sha256:c4aa118dccff55b5a86fad335a075e3b70f4ddd1c34988099dbcd7f60c9afa23
+generated: "2025-08-08T13:34:31.998338+10:00"

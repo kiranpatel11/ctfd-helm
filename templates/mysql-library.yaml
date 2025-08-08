@@ -1,0 +1,9 @@
+{{- if .Values.internalMySQL.enabled }}
+{{- include "mysql-library.deployment" . }}
+---
+{{- include "mysql-library.service" . }}
+---
+{{- include "mysql-library.pvc" . }}
+---
+{{- include "mysql-library.secret" . }}
+{{- end }}

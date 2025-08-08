@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ctfd.fullname" . }}-config
+  labels:
+    {{- include "ctfd.labels" . | nindent 4 }}
+data:
+  DATABASE_URL: {{ include "ctfd.mysql.connectionString" . | quote }}
+  REDIS_URL: {{ include "ctfd.redis.connectionString" . | quote }}
+  SECRET_KEY: {{ .Values.ctfd.secretKey | quote }}
+  {{- if .Values.ctfd.mail.enabled }}
+  MAIL_SERVER: {{ .Values.ctfd.mail.server | quote }}
+  MAIL_PORT: {{ .Values.ctfd.mail.port | quote }}
+  MAIL_USE_TLS: {{ .Values.ctfd.mail.tls | quote }}
+  MAIL_USERNAME: {{ .Values.ctfd.mail.username | quote }}
+  {{- end }}
+  {{- range $key, $value := .Values.ctfd.extraEnv }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}

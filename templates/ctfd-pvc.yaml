@@ -1,0 +1,35 @@
+{{- if .Values.ctfd.persistence.uploads.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "ctfd.fullname" . }}-uploads
+  labels:
+    {{- include "ctfd.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.ctfd.persistence.uploads.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.ctfd.persistence.uploads.size }}
+  {{- if .Values.ctfd.persistence.uploads.storageClass }}
+  storageClassName: {{ .Values.ctfd.persistence.uploads.storageClass }}
+  {{- end }}
+---
+{{- end }}
+{{- if .Values.ctfd.persistence.logs.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "ctfd.fullname" . }}-logs
+  labels:
+    {{- include "ctfd.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.ctfd.persistence.logs.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.ctfd.persistence.logs.size }}
+  {{- if .Values.ctfd.persistence.logs.storageClass }}
+  storageClassName: {{ .Values.ctfd.persistence.logs.storageClass }}
+  {{- end }}
+{{- end }}
